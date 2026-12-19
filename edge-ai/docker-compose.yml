@@ -1,0 +1,65 @@
+
+services:
+  edge-ai-1:
+    build: .
+    container_name: edge-ai-1
+    restart: always
+    env_file:
+      - .env
+    environment:
+      WORKER_ID: edge-ai-1
+      DATA_DIR: /data
+    volumes:
+      - face-data:/data
+    networks:
+      - edge-network
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/health')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  edge-ai-2:
+    build: .
+    container_name: edge-ai-2
+    restart: always
+    env_file:
+      - .env
+    environment:
+      WORKER_ID: edge-ai-2
+      DATA_DIR: /data
+    volumes:
+      - face-data:/data
+    networks:
+      - edge-network
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/health')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  edge-lb:
+    image: nginx:alpine
+    container_name: edge-lb
+    restart: always
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - edge-ai-1
+      - edge-ai-2
+    networks:
+      - edge-network
+    healthcheck:
+      test: ["CMD", "nginx", "-t"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+volumes:
+  face-data:
+
+networks:
+  edge-network:
+    driver: bridge
