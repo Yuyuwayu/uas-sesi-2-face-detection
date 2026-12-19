@@ -1,0 +1,19 @@
+# Environment variables
+.env
+
+# Authentication
+.htpasswd
+
+# Private keys and certificates
+*.key
+*.crt
+*.pem
+
+# Database
+*.db
+
+# Python cache
+__pycache__/
+
+# Virtual environment
+.venv/

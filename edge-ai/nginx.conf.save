@@ -1,0 +1,26 @@
+
+events {
+    worker_connections 1024;
+}
+
+http {
+    upstream edge_workers {
+        least_conn;
+        server edge-ai-1:5000 max_fails=2 fail_timeout=5s;
+        server edge-ai-2:5000 max_fails=2 fail_timeout=5s;
+    }
+
+    server {
+        listen 80;
+
+        client_max_body_size 10M;
+
+        location / {
+            proxy_pass http://edge_workers;
+            proxy_set_header Host $host;
+            proxy_set_header X-Real-IP $remote_addr;
+            proxy_set_header f6b3f33f26a4d1334cd87fea5febca3674ecb8f0988e365aef372d199481d394
+;
+        }
+    }
+}
